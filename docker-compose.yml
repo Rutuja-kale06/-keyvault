@@ -1,0 +1,48 @@
+name: keyvault
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: keyvault
+      POSTGRES_USER: keyvault
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - keyvault-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keyvault -d keyvault"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  keyvault:
+    build:
+      context: .
+    image: keyvault:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      KEYVAULT_DB_URL: jdbc:postgresql://postgres:5432/keyvault
+      KEYVAULT_DB_USER: keyvault
+      KEYVAULT_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      KEYVAULT_DB_DRIVER: org.postgresql.Driver
+      KEYVAULT_MASTER_KEY: ${KEYVAULT_MASTER_KEY:?set KEYVAULT_MASTER_KEY in .env}
+      KEYVAULT_TOKEN_PEPPER: ${KEYVAULT_TOKEN_PEPPER:?set KEYVAULT_TOKEN_PEPPER in .env}
+      KEYVAULT_ENV: ${KEYVAULT_ENV:-live}
+      KEYVAULT_SEED_DEMO: ${KEYVAULT_SEED_DEMO:-true}
+      KEYVAULT_MOCK_PROVIDER: ${KEYVAULT_MOCK_PROVIDER:-true}
+    ports:
+      - "${KEYVAULT_HTTP_PORT:-8080}:8080"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+volumes:
+  keyvault-postgres:

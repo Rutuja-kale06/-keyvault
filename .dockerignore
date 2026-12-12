@@ -1,0 +1,13 @@
+target/
+data/
+.git/
+.gitignore
+docs/
+.env
+.env.*
+*.log
+node_modules/
+package.json
+package-lock.json
+.idea/
+.vscode/

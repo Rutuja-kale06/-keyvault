@@ -1,0 +1,29 @@
+# Build output
+target/
+*.class
+*.jar
+*.war
+
+# Local runtime state
+data/
+*.mv.db
+*.trace.db
+*.log
+logs/
+
+# Secrets and local configuration
+.env
+.env.local
+*.pem
+
+# Editors / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node tooling (the frontend intentionally has no build step)
+node_modules/
+package-lock.json
+npm-debug.log*
